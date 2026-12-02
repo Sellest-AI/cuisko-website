@@ -4,6 +4,7 @@ import { Menu as MenuIcon, X } from "@icons"
 import { useEffect, useState } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { DOWNLOAD_HREF } from "@/components/download"
 import { WEBSITE } from "@/global"
 import { cn } from "@/ui/utils"
@@ -22,10 +23,14 @@ const LINKS = [
  *
  * Rendered once, in the site layout: a sticky element stops sticking inside any `overflow-hidden`
  * ancestor, and every section here clips its glows.
+ *
+ * A shared recipe (`/r/[id]`) already offers the store badges under "Don't have the app?", so below
+ * `sm` "Get the app" is dropped there: on a narrow bar it would compete with "Open in Cuisko".
  */
 export const Header = () => {
   const [isOpen, setIsOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
+  const isSharedRecipe = usePathname().startsWith("/r/")
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 8)
@@ -58,7 +63,10 @@ export const Header = () => {
           <div className="flex items-center gap-2">
             <Link
               href={DOWNLOAD_HREF}
-              className="flex items-center gap-2 rounded-full border-2 border-white/20 bg-primary-500 text-white pl-4 pr-1.5 py-1.5 text-sm font-semibold shadow-lifted hover:bg-primary-300 transition-colors"
+              className={cn(
+                "flex items-center gap-2 rounded-full border-2 border-white/20 bg-primary-500 text-white pl-4 pr-1.5 py-1.5 text-sm font-semibold shadow-lifted hover:bg-primary-300 transition-colors",
+                isSharedRecipe && "max-sm:hidden"
+              )}
             >
               Get the app
               <span className="size-7 rounded-full bg-white/25 flex items-center justify-center">

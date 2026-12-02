@@ -143,7 +143,7 @@ export default async function SharedRecipePage({ params, searchParams }: Props) 
   const preview = result.status === "found" ? result.preview : undefined
 
   return (
-    <main className="relative overflow-hidden bg-screen px-4 sm:px-6 pt-2 pb-24">
+    <main className="relative overflow-hidden bg-screen px-4 sm:px-6 -mt-4 sm:mt-0 sm:pt-2 pb-24">
       <div className="glow size-[800px] -top-[400px] -left-[350px] opacity-10" />
       <div className="h-14 mb-10 md:mb-16" />
       <div className="relative max-w-xl mx-auto flex flex-col items-center text-center">
@@ -158,10 +158,10 @@ export default async function SharedRecipePage({ params, searchParams }: Props) 
 
         <a
           href={`${WEBSITE.APP_SCHEME_URL}recipe/${encodeURIComponent(id)}`}
-          className="group mt-6 sm:mt-10 w-full max-w-xs sm:max-w-sm inline-flex items-center justify-between gap-4 rounded-full border-2 border-white/20 bg-primary-500 hover:bg-primary-300 text-white pl-6 pr-2 py-2 text-lg font-bold shadow-lifted transition-colors"
+          className="group mt-6 sm:mt-10 min-w-xs inline-flex w-fit items-center justify-between gap-8 rounded-full border-2 border-white/20 bg-primary-500 hover:bg-primary-300 text-white pl-6 pr-2 py-2 text-lg font-bold shadow-lifted transition-colors text-left leading-snug"
         >
           Open in {WEBSITE.NAME}
-          <span className="size-12 rounded-full bg-white/25 flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+          <span className="shrink-0 size-12 rounded-full bg-white/25 flex items-center justify-center transition-transform group-hover:translate-x-0.5">
             <ArrowRight size={24} strokeWidth={2.4} />
           </span>
         </a>
