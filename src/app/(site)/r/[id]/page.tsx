@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto"
 import Image from "next/image"
 import { Metadata } from "next"
+import { ArrowRight } from "@icons"
 import { StoreBadges } from "@/components/download"
 import { WEBSITE } from "@/global"
-import { getRecipePreview, localeOf } from "@/server/recipe-preview"
+import { getRecipePreview, localeOf, type RecipePreview } from "@/server/recipe-preview"
 
 type Props = {
   params: Promise<{ id: string }>
@@ -85,47 +86,92 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 /**
- * Where a shared recipe link lands when the app did not open it: Cuisko is not installed, or the
- * installed build predates the link. The recipe reaches only the link preview (`generateMetadata`):
- * the page itself shows no recipe, only the way in.
- *
- * The badges come first. The scheme link is secondary because on iOS Safari it shows an "address
- * is invalid" alert when the app is missing, and its label only invites someone who has the app.
+ * The dish as the app draws it: the cut-out plate on its soft shadow when the recipe has one, else
+ * the cover photo, else the mascot. Plain `<img>`, not `next/image`: the pictures live on the
+ * backend's storage, a host this site does not list for its optimizer.
  */
-export default async function SharedRecipePage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
+const Dish = ({ preview }: { preview?: RecipePreview }) => {
+  if (preview?.plateImageLargeUrl)
+    return (
+      <figure className="relative w-56 sm:w-80 aspect-square">
+        <Image
+          src="/assets/plates/shadow.webp"
+          alt=""
+          width={512}
+          height={512}
+          className="absolute inset-0 scale-[1.18] translate-x-[4%] translate-y-[7%] opacity-55 pointer-events-none"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={preview.plateImageLargeUrl} alt={preview.title} className="relative size-full object-contain" />
+      </figure>
+    )
+
+  if (preview?.coverImageLargeUrl)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={preview.coverImageLargeUrl}
+        alt={preview.title}
+        className="w-64 sm:w-80 aspect-square rounded-[2.5rem] object-cover border-4 border-white shadow-xl rotate-[-2deg]"
+      />
+    )
 
   return (
-    <main className="relative overflow-hidden bg-screen px-4 sm:px-6 pt-5 sm:pt-6 pb-24">
+    <Image
+      src="/assets/mascot/winking-head.webp"
+      alt=""
+      width={910}
+      height={950}
+      priority
+      className="w-36 sm:w-44 drop-shadow-xl"
+    />
+  )
+}
+
+/**
+ * Where a shared recipe link lands when the app did not open it: Cuisko is not installed, or the
+ * installed build predates the link. It shows the dish and its name, nothing more of the recipe
+ * (ADR 0014 in ../cuisko), then the way in: a large "Open in Cuisko" for someone who has the app,
+ * and the store badges for someone who does not.
+ *
+ * On iOS Safari the scheme link shows an "address is invalid" alert when the app is missing, which
+ * is why the badges sit right under it, introduced by "Don't have the app?".
+ */
+export default async function SharedRecipePage({ params, searchParams }: Props) {
+  const [{ id }, { lang }] = await Promise.all([params, searchParams])
+  const result = await getRecipePreview(id, localeOf(lang))
+  const preview = result.status === "found" ? result.preview : undefined
+
+  return (
+    <main className="relative overflow-hidden bg-screen px-4 sm:px-6 pt-2 pb-24">
       <div className="glow size-[800px] -top-[400px] -left-[350px] opacity-10" />
-      <div className="h-14 mb-16" />
-      <div className="md:h-[10vh]" />
-      <div className="relative max-w-4xl mx-auto grid md:grid-cols-[1fr_auto] gap-10 items-start">
-        <div>
-          <h1 className="font-display text-5xl md:text-6xl">A recipe is waiting for you in {WEBSITE.NAME}</h1>
-          <p className="text-lg text-neutral-900/80 mt-6 max-w-lg">
-            Get the app, then open this link again.
-          </p>
+      <div className="h-14 mb-10 md:mb-16" />
+      <div className="relative max-w-xl mx-auto flex flex-col items-center text-center">
+        <Dish preview={preview} />
 
-          <StoreBadges className="mt-8" />
+        <p className="mt-8 sm:mt-10 text-sm font-semibold text-muted">
+          {preview ? `A recipe shared on ${WEBSITE.NAME}` : `Shared on ${WEBSITE.NAME}`}
+        </p>
+        <h1 className="mt-2 font-display text-3xl md:text-4xl leading-1.1 text-balance">
+          {preview?.title ?? `A recipe is waiting for you in ${WEBSITE.NAME}`}
+        </h1>
 
-          <a
-            href={`${WEBSITE.APP_SCHEME_URL}recipe/${encodeURIComponent(id)}`}
-            className="inline-block mt-10 text-primary-500 underline"
-          >
-            Already have {WEBSITE.NAME}? Open the recipe
-          </a>
+        <a
+          href={`${WEBSITE.APP_SCHEME_URL}recipe/${encodeURIComponent(id)}`}
+          className="group mt-6 sm:mt-10 w-full max-w-xs sm:max-w-sm inline-flex items-center justify-between gap-4 rounded-full border-2 border-white/20 bg-primary-500 hover:bg-primary-300 text-white pl-6 pr-2 py-2 text-lg font-bold shadow-lifted transition-colors"
+        >
+          Open in {WEBSITE.NAME}
+          <span className="size-12 rounded-full bg-white/25 flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+            <ArrowRight size={24} strokeWidth={2.4} />
+          </span>
+        </a>
+
+        <div className="mt-10 w-full max-w-sm border-t border-neutral-900/10 pt-8 flex flex-col items-center">
+          <h2 className="font-display text-2xl">Don&apos;t have the app?</h2>
+          <p className="mt-2 text-neutral-900/70">Get {WEBSITE.NAME}, then open this link again.</p>
+          <StoreBadges className="mt-6 justify-center" />
         </div>
-
-        <Image
-          src="/assets/mascot/winking-head.webp"
-          alt=""
-          width={910}
-          height={950}
-          className="order-first md:order-0 w-28 md:w-56 drop-shadow-xl"
-        />
       </div>
-      <div className="md:h-[10vh]" />
     </main>
   )
 }

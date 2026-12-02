@@ -34,8 +34,9 @@ pnpm build         # production build — run it when touching routes, content/ 
 - A shared recipe's link preview (`/r/[id]` metadata, and `/r/[id]/og`, the cover with the app icon)
   reads `getOne:server` from `src/server/recipe-preview.ts`, the only file holding
   `CONVEX_SERVER_KEY` (the backend's `SERVER_PRIVATE_KEY`, server-only, never `NEXT_PUBLIC_`). It
-  publishes the title, the description and the cover, nothing else of the recipe (ADR 0014 in
-  `../cuisko`). Without
+  publishes the title, the description and the dish's pictures (cover and plate), nothing else of
+  the recipe (ADR 0014 in `../cuisko`). The page body shows the plate (else the cover) and the name.
+  Without
   the key, every preview falls back to the site's own picture and logs why.
 
 ## Never
